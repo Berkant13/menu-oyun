@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fbf6ed" />
+    <meta name="description" content="Duman Pişti masası. Oda oluştur, arkadaşlarını davet et ve birlikte oyna." />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>Duman Burger | Pişti</title>
+  </head>
+  <body class="pisti-page">
+    <header class="site-header">
+      <div class="container pisti-header">
+        <a class="brand" href="./index.html" aria-label="Duman Burger menüsü">
+          <img src="/logo.svg" width="42" height="42" alt="" />
+          <span class="brand-name">
+            <strong>DUMAN</strong>
+            <small>BURGER CO.</small>
+          </span>
+        </a>
+        <span class="pisti-header-label">DUMAN OYUNLARI</span>
+        <a class="button button-outline menu-back" href="./index.html">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
+          Menüye dön
+        </a>
+      </div>
+    </header>
+
+    <main class="container pisti-main">
+      <p class="game-feedback" id="game-feedback" role="status" hidden></p>
+
+      <div class="pisti-entrance" id="entrance">
+        <section class="pisti-cover felt" aria-labelledby="welcome-title">
+          <div class="pisti-cover-copy">
+            <p class="pisti-kicker"><span aria-hidden="true">♠</span> DUMAN OYUNLARI</p>
+            <h1 id="welcome-title">PİŞTİ<span>.</span></h1>
+            <p>Arkadaşlarını masaya çağır.<br />Kartlar dağıtılsın.</p>
+          </div>
+          <div class="card-fan" aria-hidden="true">
+            <div class="fan-card fan-left red-suit"><span>K<small>♥</small></span><b>♥</b><span>K<small>♥</small></span></div>
+            <div class="fan-card fan-right red-suit"><span>J<small>♦</small></span><b>♦</b><span>J<small>♦</small></span></div>
+            <div class="fan-card fan-front"><span>A<small>♠</small></span><b>♠</b><span>A<small>♠</small></span></div>
+          </div>
+          <div class="pisti-cover-meta">
+            <span>2 veya 4 oyuncu</span>
+            <span>Hedef 101 puan</span>
+          </div>
+        </section>
+
+        <section class="entry-panel" aria-labelledby="entry-title">
+          <div class="entry-heading">
+            <p class="eyebrow">ARKADAŞLARINLA OYNA</p>
+            <h2 id="entry-title">Masaya otur<span>.</span></h2>
+            <p>Bir oda aç ya da arkadaşının oda kodunu gir.</p>
+          </div>
+          <div class="entry-switch" role="group" aria-label="Oda işlemi">
+            <button type="button" id="create-mode" aria-pressed="true">Oda oluştur</button>
+            <button type="button" id="join-mode" aria-pressed="false">Odaya katıl</button>
+          </div>
+          <form id="entry-form">
+            <label class="entry-field" for="player-name">
+              İsmin
+              <input id="player-name" name="name" maxlength="20" placeholder="Örn. Deniz" autocomplete="nickname" required />
+            </label>
+            <fieldset id="size-field">
+              <legend>Oyuncu sayısı</legend>
+              <div class="size-choices">
+                <label><input type="radio" name="size" value="2" checked /> <span>2 kişi</span></label>
+                <label><input type="radio" name="size" value="4" /> <span>4 kişi · Eşli</span></label>
+              </div>
+            </fieldset>
+            <label class="entry-field" id="code-field" for="room-code" hidden>
+              Oda kodu
+              <input id="room-code" name="code" maxlength="5" minlength="5" placeholder="Örn. DMN52" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled />
+            </label>
+            <button class="button button-primary entry-submit" type="submit" id="entry-submit" disabled>Oda oluştur</button>
+            <p id="connection-note" class="connection-note" role="status">Oyun sunucusuna bağlanılıyor…</p>
+          </form>
+        </section>
+      </div>
+
+      <section id="room" class="pisti-room" aria-labelledby="room-title" hidden>
+        <div class="room-heading">
+          <div>
+            <p class="eyebrow" id="room-kind"></p>
+            <h1 id="room-title">Pişti masası<span>.</span></h1>
+          </div>
+          <div class="room-actions">
+            <span class="room-code-label">ODA <strong id="code-display"></strong></span>
+            <button class="button button-outline" id="invite-button" type="button" aria-label="Davet linkini kopyala">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+              </svg>
+              Davet linki
+            </button>
+            <button class="button leave-button" id="leave-button" type="button">Odadan çık</button>
+          </div>
+        </div>
+        <label class="entry-field invite-field" id="invite-field" hidden>
+          Davet bağlantısı
+          <input id="invite-link" readonly />
+        </label>
+        <p class="room-notice" id="room-notice" role="status" hidden></p>
+
+        <div class="pisti-lobby felt" id="lobby">
+          <div class="lobby-heading">
+            <div>
+              <p class="pisti-kicker">OYUN ODASI</p>
+              <h2 id="lobby-title">Arkadaşlarını bekle.</h2>
+            </div>
+            <span class="deck-pill" id="lobby-count"></span>
+          </div>
+          <ul class="seat-list" id="seat-list" role="list"></ul>
+          <div class="lobby-footer">
+            <p class="lobby-hint" id="lobby-hint"></p>
+            <button class="button button-primary" id="start-button" type="button">Oyunu başlat</button>
+          </div>
+        </div>
+
+        <div id="match-view" hidden>
+          <div class="scoreboard" id="scoreboard" role="group" aria-label="Toplam puanlar, hedef 101"></div>
+          <section class="pisti-table felt" id="table" aria-labelledby="table-title">
+            <div class="table-heading">
+              <h2 class="visually-hidden" id="table-title">Oyun masası</h2>
+              <p class="pisti-kicker" id="round-number"></p>
+              <span class="table-mark" aria-hidden="true">♠ ♥ ♣ ♦</span>
+              <span class="deck-pill" id="deck-count"></span>
+            </div>
+            <div class="table-surface">
+              <ul class="table-seats" id="table-seats" role="list" aria-label="Masadaki diğer oyuncular"></ul>
+              <div class="table-center">
+                <div class="table-pile" id="table-pile"></div>
+                <p class="pile-caption" id="pile-caption"></p>
+              </div>
+            </div>
+            <p class="move-text" id="move-text" role="status"></p>
+
+            <section class="hand-panel" aria-labelledby="hand-title">
+              <div class="hand-heading">
+                <div>
+                  <p class="pisti-kicker" id="hand-owner"></p>
+                  <h3 id="hand-title">Elindeki kartlar</h3>
+                </div>
+                <p class="turn-label" id="turn-label" role="status"></p>
+              </div>
+              <div class="hand-cards" id="hand-cards"></div>
+              <p class="hand-hint" id="hand-hint"></p>
+            </section>
+          </section>
+
+          <section class="round-panel" id="round-panel" aria-labelledby="result-title" hidden>
+            <p class="eyebrow" id="result-round"></p>
+            <h2 id="result-title"></h2>
+            <table class="result-table">
+              <thead id="result-head"></thead>
+              <tbody id="result-body"></tbody>
+            </table>
+            <p id="result-hint" class="result-hint"></p>
+            <button class="button button-primary" id="next-button" type="button">Sonraki el</button>
+          </section>
+        </div>
+      </section>
+
+      <details class="pisti-rules">
+        <summary>Pişti nasıl oynanır?</summary>
+        <ul>
+          <li>Sıran geldiğinde bir kart at. Yerdeki son kartla aynı değeri atarsan ya da vale oynarsan yerdeki kartları alırsın.</li>
+          <li>Yerde tek kart varken aynı değeri atmak piştidir: 10 puan. Vale üstüne vale 20 puandır. Elin ilk ve son atışında pişti sayılmaz.</li>
+          <li>As ve vale 1’er, sinek 2’lisi 2, karo 10’lusu 3 puan. En çok kartı toplayan taraf 3 puan daha alır. Yerde kalan kartlar son alan tarafa gider.</li>
+          <li>Dört kişilik masada karşılıklı oturanlar eştir. Bir el sonunda 101 veya daha fazla puanı olup önde olan taraf kazanır.</li>
+        </ul>
+      </details>
+      <noscript><p>Pişti oynamak için JavaScript’i etkinleştir.</p></noscript>
+    </main>
+
+    <template id="card-face">
+      <span class="card-corner"><span data-rank></span><span data-suit></span></span>
+      <span class="card-center" data-suit></span>
+      <span class="card-corner card-corner-bottom"><span data-rank></span><span data-suit></span></span>
+    </template>
+    <script type="module" src="/src/pisti/main.js"></script>
+  </body>
+</html>

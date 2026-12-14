@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fbf6ed" />
+    <meta name="description" content="Duman Okey masası. Oda aç ve arkadaşlarınla dört kişilik klasik Okey oyna." />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>Duman Burger | Okey</title>
+  </head>
+  <body class="pisti-page okey-page">
+    <header class="site-header">
+      <div class="container pisti-header">
+        <a class="brand" href="./index.html" aria-label="Duman Burger menüsü">
+          <img src="/logo.svg" width="42" height="42" alt="" />
+          <span class="brand-name"><strong>DUMAN</strong><small>BURGER CO.</small></span>
+        </a>
+        <span class="pisti-header-label">DUMAN OYUNLARI</span>
+        <a class="button button-outline menu-back" href="./index.html">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
+          Menüye dön
+        </a>
+      </div>
+    </header>
+
+    <main class="container pisti-main">
+      <p class="game-feedback" id="feedback" role="status" hidden></p>
+      <div class="pisti-entrance" id="entrance">
+        <section class="pisti-cover felt okey-cover" aria-labelledby="welcome-title">
+          <div class="pisti-cover-copy">
+            <p class="pisti-kicker"><span aria-hidden="true">✦</span> DUMAN OYUNLARI</p>
+            <h1 id="welcome-title">OKEY<span>.</span></h1>
+            <p>Arkadaşlarını masaya çağır.<br />Taşları diz, elini tamamla.</p>
+          </div>
+          <div class="tile-fan" aria-hidden="true">
+            <span class="okey-tile tile-blue"><strong>6</strong><span>●</span></span>
+            <span class="okey-tile tile-blue"><strong>7</strong><span>●</span></span>
+            <span class="okey-tile tile-blue"><strong>8</strong><span>●</span></span>
+          </div>
+          <div class="pisti-cover-meta"><span>4 oyuncu</span><span>Klasik Okey</span></div>
+        </section>
+
+        <section class="entry-panel" aria-labelledby="entry-title">
+          <div class="entry-heading">
+            <p class="eyebrow">ARKADAŞLARINLA OYNA</p>
+            <h2 id="entry-title">Masaya otur<span>.</span></h2>
+            <p>Bir oda aç veya arkadaşından gelen kodla katıl.</p>
+          </div>
+          <div class="entry-switch" role="group" aria-label="Oda işlemi">
+            <button type="button" id="create-mode" aria-pressed="true">Oda oluştur</button>
+            <button type="button" id="join-mode" aria-pressed="false">Odaya katıl</button>
+          </div>
+          <form id="entry-form">
+            <label class="entry-field" for="player-name">
+              İsmin
+              <input id="player-name" name="name" maxlength="20" placeholder="Örn. Deniz" autocomplete="nickname" required />
+            </label>
+            <p class="okey-room-size" id="room-size"><strong>4 kişilik masa</strong> · Hesap gerekmez.</p>
+            <label class="entry-field" id="code-field" for="room-code" hidden>
+              Oda kodu
+              <input id="room-code" maxlength="5" minlength="5" placeholder="Örn. DMN52" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled />
+            </label>
+            <button class="button button-primary entry-submit" id="entry-submit" type="submit" disabled>Oda oluştur</button>
+            <p class="connection-note" id="connection-note" role="status">Oyun sunucusuna bağlanılıyor…</p>
+          </form>
+        </section>
+      </div>
+
+      <section class="pisti-room okey-room" id="room" aria-labelledby="room-title" hidden>
+        <div class="room-heading">
+          <div>
+            <p class="eyebrow">4 KİŞİLİK · KLASİK OKEY</p>
+            <h1 id="room-title">Okey masası<span>.</span></h1>
+          </div>
+          <div class="room-actions">
+            <span class="room-code-label">ODA <strong id="code-display"></strong></span>
+            <button class="button button-outline" id="invite-button" type="button" aria-label="Davet linkini kopyala">Davet linki</button>
+            <button class="button leave-button" id="leave-button" type="button">Odadan çık</button>
+          </div>
+        </div>
+        <label class="entry-field invite-field" id="invite-field" hidden>
+          Davet bağlantısı
+          <input id="invite-link" readonly />
+        </label>
+        <p class="room-notice" id="room-notice" role="status" hidden></p>
+
+        <section class="pisti-lobby felt" id="lobby" aria-labelledby="lobby-title">
+          <div class="lobby-heading">
+            <div>
+              <p class="pisti-kicker">OYUN ODASI</p>
+              <h2 id="lobby-title">Arkadaşlarını bekle.</h2>
+            </div>
+            <span class="deck-pill" id="lobby-count"></span>
+          </div>
+          <ul class="seat-list" id="seat-list" role="list"></ul>
+          <div class="lobby-footer">
+            <p class="lobby-hint" id="lobby-hint"></p>
+            <button class="button button-primary" id="start-button" type="button">Oyunu başlat</button>
+          </div>
+        </section>
+
+        <div id="match" hidden>
+          <ul class="okey-scores" id="players" role="list" aria-label="Oyuncular ve kalan puanları"></ul>
+          <section class="felt okey-table" id="table" aria-labelledby="table-title">
+            <div class="okey-table-heading">
+              <h2 class="pisti-kicker" id="table-title">OKEY MASASI</h2>
+              <p class="turn-label" id="turn-label" role="status"></p>
+            </div>
+            <div class="okey-draw">
+              <div class="okey-draw-space">
+                <span>Gösterge</span>
+                <div class="open-tile" id="indicator"></div>
+              </div>
+              <div class="okey-draw-space">
+                <span>Okey</span>
+                <div class="open-tile" id="wild-tile"></div>
+              </div>
+              <button class="okey-draw-space" id="stock-button" type="button">
+                <span id="stock-label">Ortadan çek</span>
+                <span class="okey-tile back-tile" aria-hidden="true">✦</span>
+                <small id="stock-count"></small>
+              </button>
+              <button class="okey-draw-space" id="discard-button" type="button">
+                <span>Yerden al</span>
+                <span class="open-tile" id="open-discard"></span>
+                <small>Önceki oyuncu</small>
+              </button>
+            </div>
+            <p class="move-text" id="move-text" role="status"></p>
+            <section class="okey-rack-panel" aria-labelledby="rack-title">
+              <div class="okey-rack-heading">
+                <div>
+                  <p class="pisti-kicker">SADECE SEN GÖRÜRSÜN</p>
+                  <h3 id="rack-title">Istakan</h3>
+                </div>
+                <div class="rack-sorts" role="group" aria-label="Taşları sırala">
+                  <button type="button" id="sort-color">Renge göre</button>
+                  <button type="button" id="sort-number">Sayıya göre</button>
+                </div>
+              </div>
+              <div class="okey-rack" id="rack"></div>
+              <p class="hand-hint" id="rack-hint">Yer değiştirmek için iki taşa sırayla dokun.</p>
+              <div class="rack-actions">
+                <button class="button okey-discard" id="throw-button" type="button">Seçili taşı at</button>
+                <button class="button okey-finish" id="finish-button" type="button">Elimi bitir</button>
+              </div>
+              <p class="game-feedback" id="action-feedback" role="status" hidden></p>
+            </section>
+          </section>
+
+          <section class="round-panel okey-result" id="result" aria-labelledby="result-title" hidden>
+            <p class="eyebrow" id="result-round"></p>
+            <h2 id="result-title"></h2>
+            <p class="result-hint" id="result-info"></p>
+            <div class="winning-groups" id="winning-groups"></div>
+            <button class="button button-primary" id="next-button" type="button">Sonraki el</button>
+          </section>
+        </div>
+      </section>
+
+      <details class="pisti-rules">
+        <summary>Klasik Okey nasıl oynanır?</summary>
+        <ul>
+          <li>Sıra sendeyken ortadan bir taş çek veya önceki oyuncunun açık taşını al, sonra bir taş at. İlk oyuncu 15 taşla başladığı için çekmeden atar.</li>
+          <li>Aynı renkte ardışık en az üç taş veya aynı sayıdan farklı renklerde üç ya da dört taş bir perdir. 1, serinin başına veya 13’ten sonra sonuna gelebilir.</li>
+          <li>Göstergenin aynı renkteki bir sonraki sayısı okeydir ve başka taşların yerine geçer. Sahte okey ise yalnızca o sayıyı ve rengi temsil eder.</li>
+          <li>14 taşını geçerli perlere veya yedi aynı renk ve sayıdaki çifte ayır. Dışarıda bırakacağın taşı seçip <strong>Elimi bitir</strong> düğmesine bas.</li>
+          <li>Herkes 20 puanla başlar. Kazanan dışındaki oyunculardan 2 puan düşer; çiftle veya okey atarak bitişte ceza ikiye katlanır. Bir oyuncu 0’a düşünce oyun biter.</li>
+        </ul>
+      </details>
+      <noscript><p>Okey oynamak için JavaScript’i etkinleştir.</p></noscript>
+    </main>
+    <script type="module" src="/src/okey/main.js"></script>
+  </body>
+</html>
