@@ -1,9 +1,9 @@
-import { io } from "socket.io-client";
+import { createGameConnection, gameConnectionLabel } from "../game-connection.js";
 import "../style.css";
 import "./style.css";
 
 const byId = (id) => document.getElementById(id);
-const socket = io({ autoConnect: false, timeout: 6000 });
+const socket = createGameConnection("pisti");
 const storageKey = "duman-pisti";
 const codePattern = /^[A-HJ-NP-Z2-9]{5}$/;
 const suits = {
@@ -280,9 +280,7 @@ function render() {
   byId("entrance").hidden = Boolean(room);
   byId("room").hidden = !room;
   byId("entry-submit").disabled = !online;
-  text("connection-note", connected
-    ? "Bağlantı hazır"
-    : connectionFailed ? "Oyun sunucusuna ulaşılamıyor. Yeniden deneniyor…" : "Oyun sunucusuna bağlanılıyor…");
+  text("connection-note", gameConnectionLabel(connected, connectionFailed));
   byId("connection-note").classList.toggle("is-connected", connected);
   if (!room) return;
 
@@ -393,8 +391,8 @@ socket.on("disconnect", () => {
   recovering = Boolean(session);
   render();
 });
-socket.on("connect_error", () => {
-  connectionFailed = true;
+socket.on("connect_error", (error) => {
+  connectionFailed = error?.code || true;
   render();
 });
 socket.on("connect", async () => {

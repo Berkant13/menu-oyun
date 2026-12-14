@@ -27,11 +27,19 @@ Pişti ve Okey odaları ayrıdır. İki oyun da aynı Node.js sunucusunda çalı
 
 ## Yayınlama ve QR
 
-1. Menü ve çok oyunculu oyunları birlikte yayımlamak için Node.js barındırma hizmetinde `npm ci`, `npm run build` ve `npm start` çalıştır. Sunucu `PORT` ortam değişkenini (varsayılan `3000`) kullanır. Varsa ters vekil sunucuda `/socket.io/` için WebSocket ve HTTP isteklerini aynı Node sürecine yönlendir.
-2. Yayımlanmış menüyü aç ve **QR Menü → QR kodu indir** ile baskıya uygun SVG dosyasını kaydet. Kod o anda açık olan menünün adresini kullanır.
-3. Her zaman sabit bir adresin kullanılmasını istiyorsan [`src/site-settings.js`](src/site-settings.js) dosyasındaki `menuUrl` değerine tam yayın adresini yaz ve yeniden derle. QR kodu bastırmadan önce telefonla okutmayı dene.
+### Vercel
 
-Odalar sunucu belleğindedir; sunucu yeniden başlatıldığında aktif odalar kapanır. Yalnızca `dist/` klasörünü statik barındırmaya yüklediğinde menü çalışır, ancak oyun odaları için Node.js sunucusu gerekir.
+1. GitHub reposunu Vercel’e bağla. [`vercel.json`](vercel.json) menüyü ve `/api/game` oyun uç noktasını aynı adreste yayımlar.
+2. Vercel projesinde **Storage → Create Database → Upstash Redis** üzerinden veritabanını projeye bağla. Oyun API’si `KV_REST_API_URL` ve `KV_REST_API_TOKEN` değişkenlerini kullanır. Redis’i elle bağlarsan `UPSTASH_REDIS_REST_URL` ve `UPSTASH_REDIS_REST_TOKEN` da kullanılabilir. Bunları **Production** ortamında sunucu değişkeni olarak tanımla.
+3. Değişkenler eklendikten sonra **Deployments → Redeploy** yap. Yayımlanmış adreste `/api/game` çıktısı `{"ok":true}` olduğunda Pişti ve Okey oda kurabilir.
+
+### Node.js
+
+`npm ci`, `npm run build` ve `npm start` çalıştır. Sunucu `PORT` ortam değişkenini (varsayılan `3000`) kullanır. Varsa ters vekil sunucuda `/socket.io/` için WebSocket ve HTTP isteklerini aynı Node sürecine yönlendir. Bu dağıtımda odalar sunucu belleğindedir; sunucu yeniden başlatıldığında aktif odalar kapanır.
+
+### QR kodu
+
+Yayımlanmış menüyü aç ve **QR Menü → QR kodu indir** ile baskıya uygun SVG dosyasını kaydet. Kod o anda açık olan menünün adresini kullanır. Her zaman sabit bir adresin kullanılmasını istiyorsan [`src/site-settings.js`](src/site-settings.js) dosyasındaki `menuUrl` değerine tam yayın adresini yaz ve yeniden derle.
 
 Ürünleri, fiyatları ve fotoğraf dosyası adlarını [`src/menu-data.js`](src/menu-data.js) üzerinden değiştirebilirsin. Fotoğraflar `public/images/` altında.
 
