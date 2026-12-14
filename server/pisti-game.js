@@ -102,3 +102,12 @@ export function playCard(match, seat, card) {
   match.turn = (seat + 1) % match.seats;
   if (match.hands.every((cards) => cards.length === 0)) dealHands(match);
 }
+
+export function playPistiBotTurn(match, seat) {
+  const hand = match.hands[seat];
+  const top = match.pile.at(-1);
+  const capture = top && (hand.find((card) => rank(card) === rank(top))
+    ?? hand.find((card) => rank(card) === "J"));
+  const card = capture ?? hand.reduce((best, candidate) => cardPoints(candidate) < cardPoints(best) ? candidate : best);
+  playCard(match, seat, card);
+}

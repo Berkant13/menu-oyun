@@ -42,25 +42,40 @@
 
         <section class="entry-panel" aria-labelledby="entry-title">
           <div class="entry-heading">
-            <p class="eyebrow">ARKADAŞLARINLA OYNA</p>
+            <p class="eyebrow">OYUN ODALARI</p>
             <h2 id="entry-title">Masaya otur<span>.</span></h2>
-            <p>Bir oda aç veya arkadaşından gelen kodla katıl.</p>
+            <p>Açık bir masaya katıl ya da kendi odanı aç.</p>
           </div>
-          <div class="entry-switch" role="group" aria-label="Oda işlemi">
-            <button type="button" id="create-mode" aria-pressed="true">Oda oluştur</button>
-            <button type="button" id="join-mode" aria-pressed="false">Odaya katıl</button>
+          <div class="entry-switch okey-entry-switch" role="group" aria-label="Oda işlemi">
+            <button type="button" id="rooms-mode" aria-pressed="true">Açık odalar</button>
+            <button type="button" id="create-mode" aria-pressed="false">Oda oluştur</button>
+            <button type="button" id="bots-mode" aria-pressed="false">Botlarla oyna</button>
+            <button type="button" id="join-mode" aria-pressed="false">Kodla katıl</button>
           </div>
           <form id="entry-form">
             <label class="entry-field" for="player-name">
               İsmin
               <input id="player-name" name="name" maxlength="20" placeholder="Örn. Deniz" autocomplete="nickname" required />
             </label>
-            <p class="okey-room-size" id="room-size"><strong>4 kişilik masa</strong> · Hesap gerekmez.</p>
+            <p class="okey-room-size" id="room-size" hidden><strong>4 kişilik masa</strong> · Hesap gerekmez.</p>
+            <fieldset class="okey-room-visibility" id="visibility-field" hidden disabled>
+              <legend>Oda görünürlüğü</legend>
+              <div class="size-choices">
+                <label><input type="radio" name="visibility" value="public" checked /> <span>Herkese açık</span></label>
+                <label><input type="radio" name="visibility" value="private" /> <span>Sadece davetliler</span></label>
+              </div>
+            </fieldset>
             <label class="entry-field" id="code-field" for="room-code" hidden>
               Oda kodu
               <input id="room-code" maxlength="5" minlength="5" placeholder="Örn. DMN52" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled />
             </label>
-            <button class="button button-primary entry-submit" id="entry-submit" type="submit" disabled>Oda oluştur</button>
+            <button class="button button-primary entry-submit" id="entry-submit" type="submit" hidden disabled>Oda oluştur</button>
+            <section class="okey-public-rooms" id="public-rooms" aria-labelledby="public-rooms-title">
+              <h3 id="public-rooms-title">Katılabileceğin odalar</h3>
+              <p class="game-feedback" id="public-rooms-feedback" role="status" hidden></p>
+              <p class="okey-rooms-status" id="public-rooms-status" role="status">Açık odalar aranıyor…</p>
+              <ul class="okey-public-room-list" id="public-room-list" role="list" hidden></ul>
+            </section>
             <p class="connection-note" id="connection-note" role="status">Oyun sunucusuna bağlanılıyor…</p>
           </form>
         </section>
@@ -69,7 +84,7 @@
       <section class="pisti-room okey-room" id="room" aria-labelledby="room-title" hidden>
         <div class="room-heading">
           <div>
-            <p class="eyebrow">4 KİŞİLİK · KLASİK OKEY</p>
+            <p class="eyebrow" id="room-kind">4 KİŞİLİK · KLASİK OKEY</p>
             <h1 id="room-title">Okey masası<span>.</span></h1>
           </div>
           <div class="room-actions">
@@ -100,31 +115,30 @@
         </section>
 
         <div id="match" hidden>
-          <ul class="okey-scores" id="players" role="list" aria-label="Oyuncular ve kalan puanları"></ul>
-          <section class="felt okey-table" id="table" aria-labelledby="table-title">
+          <section class="okey-table" id="table" aria-labelledby="table-title">
             <div class="okey-table-heading">
               <h2 class="pisti-kicker" id="table-title">OKEY MASASI</h2>
               <p class="turn-label" id="turn-label" role="status"></p>
             </div>
-            <div class="okey-draw">
-              <div class="okey-draw-space">
-                <span>Gösterge</span>
-                <div class="open-tile" id="indicator"></div>
+            <div class="okey-board">
+              <ul class="okey-table-seats" id="table-seats" role="list" aria-label="Masadaki oyuncular ve açık taşları"></ul>
+              <div class="okey-table-center" role="group" aria-label="Ortadaki taşlar">
+                <button class="okey-stock" id="stock-button" type="button">
+                  <span class="okey-stock-pile" aria-hidden="true">
+                    <span class="okey-tile back-tile">✦</span>
+                  </span>
+                  <span id="stock-label">Ortadan çek</span>
+                  <small id="stock-count"></small>
+                </button>
+                <div class="okey-table-marker okey-indicator">
+                  <div class="open-tile" id="indicator"></div>
+                  <span>Gösterge</span>
+                </div>
+                <div class="okey-table-marker okey-joker">
+                  <div class="open-tile" id="wild-tile"></div>
+                  <span>Okey</span>
+                </div>
               </div>
-              <div class="okey-draw-space">
-                <span>Okey</span>
-                <div class="open-tile" id="wild-tile"></div>
-              </div>
-              <button class="okey-draw-space" id="stock-button" type="button">
-                <span id="stock-label">Ortadan çek</span>
-                <span class="okey-tile back-tile" aria-hidden="true">✦</span>
-                <small id="stock-count"></small>
-              </button>
-              <button class="okey-draw-space" id="discard-button" type="button">
-                <span>Yerden al</span>
-                <span class="open-tile" id="open-discard"></span>
-                <small>Önceki oyuncu</small>
-              </button>
             </div>
             <p class="move-text" id="move-text" role="status"></p>
             <section class="okey-rack-panel" aria-labelledby="rack-title">
@@ -152,6 +166,7 @@
             <p class="eyebrow" id="result-round"></p>
             <h2 id="result-title"></h2>
             <p class="result-hint" id="result-info"></p>
+            <ul class="okey-scores" id="players" role="list" aria-label="Oyuncular ve kalan puanları"></ul>
             <div class="winning-groups" id="winning-groups"></div>
             <button class="button button-primary" id="next-button" type="button">Sonraki el</button>
           </section>

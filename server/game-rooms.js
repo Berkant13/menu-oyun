@@ -1,6 +1,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { Server } from "socket.io";
-import { games } from "./game-rules.js";
+import { fillBotSeats, games, playBotTurns } from "./game-rules.js";
+import { maxListedRooms, publicRoomSummary, publicRoomUnavailable } from "./public-rooms.js";
 
 const codeChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const codePattern = /^[A-HJ-NP-Z2-9]{5}$/;
@@ -9,7 +10,7 @@ const inactiveWindow = 2 * 60 * 60_000;
 const maxRooms = 300;
 
 const error = (message) => ({ ok: false, message });
-const allPresent = (room) => room.players.length === room.size && room.players.every((player) => player.socket);
+const allPresent = (room) => room.players.length === room.size && room.players.every((player) => player.bot || player.socket);
 const nickname = (name) => typeof name === "string" ? name.replace(/\s+/g, " ").trim().slice(0, 20) : "";
 
 function roomView(room, player) {
@@ -19,10 +20,11 @@ function roomView(room, player) {
     size: room.size,
     seat: player.seat,
     host: room.host,
+    isPublic: room.isPublic === true,
     ready: allPresent(room),
     closedReason: room.closedReason,
-    players: room.players.map(({ seat, name, socket }) => ({
-      seat, name, online: Boolean(socket), cards: match?.hands[seat].length ?? 0,
+    players: room.players.map(({ seat, name, bot, socket }) => ({
+      seat, name, bot: bot === true, online: Boolean(bot || socket), cards: match?.hands[seat].length ?? 0,
     })),
     match: match && games[room.game].view(match, player.seat),
   };
@@ -77,13 +79,13 @@ export function attachGames(httpServer) {
     return { ok: true, session: { code: room.code, token: player.token }, state: roomView(room, player) };
   }
 
-  function addPlayer(socket, room, name) {
+  function addPlayer(room, name) {
     const seat = Array.from({ length: room.size }, (_, index) => index)
       .find((index) => room.players.every((player) => player.seat !== index));
     const player = { seat, name, token: randomBytes(24).toString("base64url"), socket: null, timer: null };
     room.players.push(player);
     room.players.sort((first, second) => first.seat - second.seat);
-    return bind(socket, room, player);
+    return player;
   }
 
   function findRoom(game, code) {
@@ -93,6 +95,18 @@ export function attachGames(httpServer) {
   }
 
   function register(socket, game, rules) {
+    socket.on(`${game}:list`, (_data, reply) => {
+      if (typeof reply !== "function") return;
+      const listed = [];
+      for (const room of rooms.values()) {
+        if (room.game !== game) continue;
+        const summary = publicRoomSummary(room, (host) => Boolean(host.socket));
+        if (summary) listed.push(summary);
+        if (listed.length === maxListedRooms) break;
+      }
+      reply({ ok: true, rooms: listed });
+    });
+
     function enter(event, action) {
       socket.on(`${game}:${event}`, (data, reply) => {
         if (typeof reply !== "function") return;
@@ -112,6 +126,7 @@ export function attachGames(httpServer) {
         if (room.closedReason) return reply(error(room.closedReason));
         const message = action(room, player, data);
         if (message) return reply(error(message));
+        playBotTurns(room);
         room.touched = Date.now();
         broadcast(room);
         reply({ ok: true });
@@ -129,24 +144,31 @@ export function attachGames(httpServer) {
         code = Array.from({ length: 5 }, () => codeChars[randomInt(codeChars.length)]).join("");
       } while (rooms.has(code));
 
-      const room = { game, code, size, host: 0, players: [], match: null, closedReason: null, touched: Date.now() };
+      const isPublic = data?.isPublic === true && data?.bots !== true;
+      const room = { game, code, size, isPublic, host: 0, players: [], match: null, closedReason: null, touched: Date.now() };
+      const player = addPlayer(room, name);
+      if (data?.bots === true) fillBotSeats(room);
       rooms.set(code, room);
-      return addPlayer(socket, room, name);
+      return bind(socket, room, player);
     });
 
     enter("join", (data) => {
       const name = nickname(data?.name);
       if (!name) return error("Masada görünecek ismini yaz.");
       const room = findRoom(game, data?.code);
+      if (data?.fromList === true && !publicRoomSummary(room, (host) => Boolean(host.socket))) {
+        return error(publicRoomUnavailable);
+      }
       if (!room || room.closedReason) return error("Oda bulunamadı. Kodu kontrol et.");
       if (room.match) return error("Bu odada oyun başladı.");
+      if (room.players.some((player) => player.bot)) return error("Bu oda tek kişilik bir bot odası.");
       if (room.players.length === room.size) return error("Bu oda dolu.");
-      return addPlayer(socket, room, name);
+      return bind(socket, room, addPlayer(room, name));
     });
 
     enter("resume", (data) => {
       const room = findRoom(game, data?.code);
-      const player = room?.players.find((seat) => seat.token === data?.token);
+      const player = room?.players.find((seat) => !seat.bot && seat.token === data?.token);
       if (!player || room.closedReason) return error("Önceki oda artık açık değil.");
       return bind(socket, room, player);
     });

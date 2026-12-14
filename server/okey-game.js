@@ -5,6 +5,7 @@ const tileTypes = 52;
 const fakeJoker = 104;
 const typeOf = (tile) => tile % tileTypes;
 const isJoker = (tile, joker) => tile < fakeJoker && typeOf(tile) === joker;
+const naturalType = (tile, joker) => tile >= fakeJoker ? joker : typeOf(tile);
 
 function shuffledTiles() {
   const tiles = Array.from({ length: 106 }, (_, index) => index);
@@ -85,6 +86,42 @@ export function discardTile(match, seat, tile, finish = false) {
   match.step = "draw";
 }
 
+function tileSupport(tile, others, joker) {
+  if (isJoker(tile, joker)) return Infinity;
+  const type = naturalType(tile, joker);
+  return others.filter((other) => {
+    if (isJoker(other, joker)) return false;
+    const otherType = naturalType(other, joker);
+    const sameNumber = type % 13 === otherType % 13;
+    const nearInColor = Math.floor(type / 13) === Math.floor(otherType / 13) && Math.abs(type - otherType) <= 2;
+    return sameNumber || nearInColor;
+  }).length;
+}
+
+export function playOkeyBotTurn(match, seat) {
+  if (match.step === "draw") {
+    drawTile(match, seat, "stock");
+    if (match.phase !== "playing") return;
+  }
+
+  const hand = match.hands[seat];
+  let discard = hand[0];
+  let leastSupport = Infinity;
+  for (const tile of hand) {
+    const rest = hand.filter((other) => other !== tile);
+    if (winningGroups(rest, match.joker)) {
+      discardTile(match, seat, tile, true);
+      return;
+    }
+    const support = tileSupport(tile, rest, match.joker);
+    if (support < leastSupport) {
+      leastSupport = support;
+      discard = tile;
+    }
+  }
+  discardTile(match, seat, discard);
+}
+
 function finishOkeyRound(match, winner, completed, tile) {
   const withJoker = winner !== null && isJoker(tile, match.joker);
   const penalty = winner === null ? 0 : 2 * (withJoker ? 2 : 1) * (completed.pairs ? 2 : 1);
@@ -103,6 +140,7 @@ export function okeyView(match, seat) {
     hand: match.hands[seat],
     stockCount: match.stock.length,
     discard: previousDiscard(match).at(-1) ?? null,
+    discards: match.discards.map((pile) => pile.at(-1) ?? null),
     indicator: match.indicator,
     joker: match.joker,
     lastMove: match.lastMove,
@@ -135,7 +173,7 @@ export function winningGroups(hand, joker) {
   const wild = [];
   for (const [index, tile] of hand.entries()) {
     if (isJoker(tile, joker)) wild.push(index);
-    else naturals[tile >= fakeJoker ? joker : typeOf(tile)].push(index);
+    else naturals[naturalType(tile, joker)].push(index);
   }
 
   const singletons = naturals.filter((copies) => copies.length === 1);

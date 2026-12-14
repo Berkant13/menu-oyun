@@ -70,14 +70,15 @@ function feedback(message = "", kind = "error") {
 function setMode(value) {
   mode = value;
   const joining = mode === "join";
-  byId("create-mode").setAttribute("aria-pressed", String(!joining));
+  byId("create-mode").setAttribute("aria-pressed", String(mode === "create"));
+  byId("bots-mode").setAttribute("aria-pressed", String(mode === "bots"));
   byId("join-mode").setAttribute("aria-pressed", String(joining));
   byId("size-field").hidden = joining;
   byId("size-field").disabled = joining;
   byId("code-field").hidden = !joining;
   codeInput.required = joining;
   codeInput.disabled = !joining;
-  text("entry-submit", joining ? "Odaya katıl" : "Oda oluştur");
+  text("entry-submit", mode === "bots" ? "Bot odası oluştur" : byId(`${mode}-mode`).textContent);
 }
 
 function inviteUrl(code) {
@@ -144,6 +145,7 @@ function renderLobby(available) {
     const tags = [];
     if (player?.seat === room.seat) tags.push("Sen");
     if (player?.seat === room.host) tags.push("Oda sahibi");
+    if (player?.bot) tags.push("Bot");
     if (player && !player.online) tags.push("Bağlantısı yok");
     const status = tags.join(" · ") || (player ? "Hazır" : "Davet bekliyor");
     tile.append(avatar, name, element("small", "", status));
@@ -285,9 +287,11 @@ function render() {
   if (!room) return;
 
   const match = room.match;
+  const botRoom = room.players.some((player) => player.bot);
+  const roomKind = room.size === 4 ? "4 KİŞİLİK · EŞLİ" : "2 KİŞİLİK OYUN";
   text("code-display", room.code);
-  text("room-kind", room.size === 4 ? "4 KİŞİLİK · EŞLİ" : "2 KİŞİLİK OYUN");
-  byId("invite-button").hidden = Boolean(match);
+  text("room-kind", botRoom ? `BOT ODASI · ${roomKind}` : roomKind);
+  byId("invite-button").hidden = botRoom || Boolean(match);
   byId("leave-button").disabled = busy;
   byId("lobby").hidden = Boolean(match);
   byId("match-view").hidden = !match;
@@ -330,6 +334,7 @@ async function send(event, data, onSuccess) {
 }
 
 byId("create-mode").addEventListener("click", () => { feedback(); setMode("create"); });
+byId("bots-mode").addEventListener("click", () => { feedback(); setMode("bots"); });
 byId("join-mode").addEventListener("click", () => { feedback(); setMode("join"); });
 codeInput.addEventListener("input", () => {
   codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z2-9]/g, "");
@@ -344,7 +349,7 @@ form.addEventListener("submit", (event) => {
     if (!codePattern.test(code)) return feedback("Beş karakterli oda kodunu kontrol et.");
     send("join", { name, code }, enterRoom);
   } else {
-    send("create", { name, size: Number(new FormData(form).get("size")) }, enterRoom);
+    send("create", { name, size: Number(new FormData(form).get("size")), bots: mode === "bots" }, enterRoom);
   }
 });
 
